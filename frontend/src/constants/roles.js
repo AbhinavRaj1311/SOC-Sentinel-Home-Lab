@@ -1,0 +1,20 @@
+export const ROLES = Object.freeze({
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  SOC_ANALYST_L1: 'SOC_ANALYST_L1',
+  SOC_ANALYST_L2: 'SOC_ANALYST_L2',
+  SOC_ANALYST_L3: 'SOC_ANALYST_L3',
+});
+
+export const ROLE_LABELS = Object.freeze({
+  SUPER_ADMIN: 'Super Admin',
+  SOC_ANALYST_L1: 'SOC Analyst L1',
+  SOC_ANALYST_L2: 'SOC Analyst L2',
+  SOC_ANALYST_L3: 'SOC Analyst L3',
+});
+
+export const ALL_AUTHENTICATED_ROLES = [
+  ROLES.SUPER_ADMIN,
+  ROLES.SOC_ANALYST_L1,
+  ROLES.SOC_ANALYST_L2,
+  ROLES.SOC_ANALYST_L3,
+];

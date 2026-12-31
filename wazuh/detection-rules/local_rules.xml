@@ -1,0 +1,87 @@
+<!--
+  SOC Sentinel — Custom Wazuh Detection Rules Template
+  Place at: /var/ossec/etc/rules/local_rules.xml on the Wazuh Manager.
+  Covers Scenarios 1–8 documented in docs/detection-scenarios.md.
+  Do not modify live production rules without change control.
+-->
+<group name="soc_sentinel,custom,">
+
+  <!-- Scenario 1: Multiple failed Windows authentication attempts (Event ID 4625) -->
+  <rule id="100101" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>SOC Sentinel: Multiple failed Windows logon attempts for the same account</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <!-- Scenario 2: Repeated failed Linux SSH login attempts -->
+  <rule id="100102" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>5710</if_matched_sid>
+    <same_source_ip />
+    <description>SOC Sentinel: Repeated failed SSH login attempts from same source IP</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Scenario 3: Suspicious PowerShell execution (encoded/bypass flags) -->
+  <rule id="100103" level="12">
+    <if_sid>61603,92004</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(-enc|-encodedcommand|bypass|downloadstring|iex\s)</field>
+    <description>SOC Sentinel: Suspicious PowerShell execution detected</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Scenario 4: New user account creation -->
+  <rule id="100104" level="8">
+    <if_sid>60109,5902</if_sid>
+    <description>SOC Sentinel: New local user account created</description>
+    <mitre>
+      <id>T1136</id>
+    </mitre>
+  </rule>
+
+  <!-- Scenario 5: Unexpected privilege group changes -->
+  <rule id="100105" level="11">
+    <if_sid>60110,60154,5903</if_sid>
+    <description>SOC Sentinel: Privileged group membership or sudoers modified</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+  <!-- Scenario 6: Suspicious process execution (Sysmon Event ID 1) -->
+  <rule id="100106" level="10">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(certutil|mshta|regsvr32|rundll32|bitsadmin)\.exe$</field>
+    <description>SOC Sentinel: LOLBin / suspicious process execution observed</description>
+    <mitre>
+      <id>T1218</id>
+    </mitre>
+  </rule>
+
+  <!-- Scenario 7: Unexpected system configuration changes (FIM / syscheck) -->
+  <rule id="100107" level="9">
+    <if_sid>550,553,554</if_sid>
+    <field name="syscheck.path" type="pcre2">(?i)(/etc/ssh/sshd_config|/etc/passwd|/etc/shadow|/etc/sudoers|drivers\\etc\\hosts)</field>
+    <description>SOC Sentinel: Critical system configuration file modified</description>
+    <mitre>
+      <id>T1565.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Scenario 8: Unusual authentication activity (off-hours / rare account) -->
+  <rule id="100108" level="8">
+    <if_sid>60106,5715</if_sid>
+    <time>22:00 - 05:30</time>
+    <description>SOC Sentinel: Successful authentication observed during off-hours window</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+</group>

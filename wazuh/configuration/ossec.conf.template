@@ -1,0 +1,32 @@
+<!--
+  SOC Sentinel — Wazuh Manager/Agent API & Alert Configuration Template
+  Copy relevant blocks into /var/ossec/etc/ossec.conf when activating Wazuh later.
+-->
+<ossec_config>
+  <global>
+    <jsonout_output>yes</jsonout_output>
+    <alerts_log>yes</alerts_log>
+    <logall>no</logall>
+    <logall_json>no</logall_json>
+  </global>
+
+  <!-- Windows Sysmon & Security Event Log collection (place on Windows Agent) -->
+  <!--
+  <localfile>
+    <location>Security</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>Microsoft-Windows-Sysmon/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  -->
+
+  <!-- Linux authentication log collection (place on Ubuntu Agent) -->
+  <!--
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/auth.log</location>
+  </localfile>
+  -->
+</ossec_config>

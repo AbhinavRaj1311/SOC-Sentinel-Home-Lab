@@ -1,0 +1,54 @@
+# Optional Docker Compose configuration for SOC Sentinel.
+# On low-RAM machines (8 GB or less), keep the Wazuh profile stopped until needed.
+#
+# Start MySQL only:
+#   docker compose up -d mysql
+# Start Wazuh Manager (lightweight API-only profile, ~500-800 MB RAM):
+#   docker compose --profile wazuh up -d wazuh-manager
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: soc-sentinel-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-soc_sentinel}
+      MYSQL_USER: ${DB_USERNAME:-soc_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Deferred Wazuh Manager profile — enable later when hardware/VM resources permit.
+  # Exposes REST API on 55000, agent events on 1514, enrollment on 1515.
+  wazuh-manager:
+    image: wazuh/wazuh-manager:4.9.2
+    container_name: soc-sentinel-wazuh-manager
+    profiles: ["wazuh"]
+    restart: unless-stopped
+    hostname: wazuh.manager
+    environment:
+      - INDEXER_URL=
+      - API_USERNAME=${WAZUH_API_USERNAME:-wazuh-wui}
+      - API_PASSWORD=${WAZUH_API_PASSWORD:?Set WAZUH_API_PASSWORD in .env}
+    ports:
+      - "1514:1514"
+      - "1515:1515"
+      - "55000:55000"
+    volumes:
+      - wazuh_etc:/var/ossec/etc
+      - wazuh_logs:/var/ossec/logs
+      - ./wazuh/detection-rules/local_rules.xml:/var/ossec/etc/rules/local_rules.xml:ro
+
+volumes:
+  mysql_data:
+  wazuh_etc:
+  wazuh_logs:
